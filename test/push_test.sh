@@ -60,10 +60,9 @@ test_notification_passes_a_hostile_host_as_data() {
   assert_status 0
   printf '1 file(s) → %s' "$host" > "$SANDBOX/expected"
   assert_same_file "$SANDBOX/expected" "$SANDBOX/notification"
-  grep -A2 '^osascript notify: ' "$CLIPPUSH_TEST_LOG" > "$SANDBOX/script"
-  printf '%s\n' 'osascript notify: on run argv' \
+  printf '%s\n' 'on run argv' \
     'display notification (item 1 of argv) with title "clippush"' 'end run' > "$SANDBOX/expected"
-  assert_same_file "$SANDBOX/expected" "$SANDBOX/script"
+  assert_same_file "$SANDBOX/expected" "$SANDBOX/notification.scpt"
   assert_missing "$SANDBOX/pwned"; assert_missing "$SANDBOX/pwned2"; assert_missing "$SANDBOX/pwned3"
 }
 

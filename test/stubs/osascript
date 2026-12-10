@@ -3,8 +3,8 @@
 # and answers from env vars instead of the real clipboard:
 #   CLIPPUSH_TEST_CLIP_FILES   newline-separated paths "copied in Finder"
 #   CLIPPUSH_TEST_CLIP_IMAGE   a PNG "on the clipboard" (written to $CLIP_OUT)
-# The notification is logged as its script source; its message argument (what
-# follows `--`) is written verbatim to $CLIPPUSH_TEST_NOTIFICATION.
+# The notification's message argument (what follows `--`) is written verbatim
+# to $CLIPPUSH_TEST_NOTIFICATION, and its script source to the same path + .scpt.
 # Anything else is logged and succeeds.
 set -u
 : "${CLIPPUSH_TEST_LOG:?stub osascript only runs inside test/run.sh}"
@@ -31,8 +31,9 @@ case "$code" in
       printf 'ok'
     fi ;;
   *"display notification"*)
-    echo "osascript notify: $code" >> "$CLIPPUSH_TEST_LOG"
-    printf '%s' "${1:-}" > "$CLIPPUSH_TEST_NOTIFICATION" ;;
+    echo "osascript notify" >> "$CLIPPUSH_TEST_LOG"
+    printf '%s' "${1:-}" > "$CLIPPUSH_TEST_NOTIFICATION"
+    printf '%s\n' "$code" > "$CLIPPUSH_TEST_NOTIFICATION.scpt" ;;
   *)
     echo "osascript $code" >> "$CLIPPUSH_TEST_LOG" ;;
 esac
