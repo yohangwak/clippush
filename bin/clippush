@@ -362,5 +362,9 @@ if [ -z "$SHARE" ] && ! grep -qxF "$HOST" "$CACHE_DIR/hosts" 2>/dev/null; then
 fi
 grep -qxF "$HOST" "$CACHE_DIR/hosts" 2>/dev/null || echo "$HOST" >> "$CACHE_DIR/hosts"
 
+# The message goes in as an argument, never into the AppleScript source: a host
+# name with a quote or backslash would otherwise break or rewrite the script.
 command -v osascript >/dev/null 2>&1 && \
-  osascript -e "display notification \"${#REMOTE_LIST[@]} file(s) → $HOST\" with title \"clippush\"" 2>/dev/null || true
+  osascript -e 'on run argv' \
+            -e 'display notification (item 1 of argv) with title "clippush"' \
+            -e 'end run' -- "${#REMOTE_LIST[@]} file(s) → $HOST" 2>/dev/null || true

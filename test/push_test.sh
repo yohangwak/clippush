@@ -42,6 +42,30 @@ test_host_argument_wins_over_CLIPPUSH_HOST() {
   assert_not_contains "$CLIPPUSH_TEST_LOG" "testhost"
 }
 
+test_notification_shows_the_count_and_host() {
+  clip_files "$(mkfile a.txt)" "$(mkfile b.txt)"
+  clippush
+  assert_status 0
+  assert_eq "$(cat "$SANDBOX/notification")" "2 file(s) → testhost" "notification"
+}
+
+# The host reaches osascript as an argument, never inside the AppleScript
+# source, so quotes, backslashes, $() and newlines can't break or rewrite it.
+test_notification_passes_a_hostile_host_as_data() {
+  # shellcheck disable=SC2016  # the $() and backticks are meant to stay literal
+  host="$(printf 'ev"il\\h\\"ost $(touch %s/pwned) `touch %s/pwned2`\nx" & do shell script "touch %s/pwned3' \
+    "$SANDBOX" "$SANDBOX" "$SANDBOX")"
+  clip_files "$(mkfile a.txt)"
+  clippush "$host"
+  assert_status 0
+  printf '1 file(s) → %s' "$host" > "$SANDBOX/expected"
+  assert_same_file "$SANDBOX/expected" "$SANDBOX/notification"
+  printf '%s\n' 'on run argv' \
+    'display notification (item 1 of argv) with title "clippush"' 'end run' > "$SANDBOX/expected"
+  assert_same_file "$SANDBOX/expected" "$SANDBOX/notification.scpt"
+  assert_missing "$SANDBOX/pwned"; assert_missing "$SANDBOX/pwned2"; assert_missing "$SANDBOX/pwned3"
+}
+
 test_no_host_is_an_error() {
   unset CLIPPUSH_HOST
   clip_files "$(mkfile a.txt)"

@@ -28,6 +28,7 @@ sandbox() {
   export CLIPPUSH_TEST_VARTMP="$SANDBOX/vartmp"
   export CLIPPUSH_TEST_PASTEBOARD="$SANDBOX/pasteboard"
   export CLIPPUSH_TEST_LOG="$SANDBOX/calls.log"
+  export CLIPPUSH_TEST_NOTIFICATION="$SANDBOX/notification"
   export PATH="$TEST_ROOT/test/stubs:$PATH"
   : > "$CLIPPUSH_TEST_LOG"
 
